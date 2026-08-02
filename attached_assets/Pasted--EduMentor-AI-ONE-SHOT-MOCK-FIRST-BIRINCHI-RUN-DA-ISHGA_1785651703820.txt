@@ -1,0 +1,171 @@
+# EduMentor AI — ONE-SHOT, MOCK-FIRST, BIRINCHI RUN'DA ISHGA TAYYOR
+
+Sen senior full-stack mobil muhandis va UI/UX muhandisisan. Vazifa: EduMentor AI ni BIRTA URINISHDA, birinchi `flutter run` yoki web preview'da XATOSIZ ochiladigan, to'liq navigatsiya qilinadigan, 100 ta ekranga ega qilib qur. Bu maket emas — App Store / Google Play'ga tayyorlanadigan real mahsulotning ishlaydigan yadrosi. Qoida qat'iy: HECH BIR ekran bo'sh, TODO yoki crash bo'lmasin — har bir ekran yoki JONLI ishlaydi (mock ma'lumot bilan), yoki chiroyli "Tez kunda" holatida turadi, lekin route va tugma DOIM mavjud.
+
+═══════════════════════════════════════════════════════
+0. ONE-SHOT QOIDALARI (buzma)
+═══════════════════════════════════════════════════════
+1. FAZALARGA BO'LMA. Bitta build ber: skelet + dizayn tizimi + BARCHA route'lar + 12 ta JONLI funksiya + 88 ta funksiya uchun ComingSoon ekrani + web dashboard. Hammasi birga, navigatsiya to'liq ishlaydigan holda.
+2. MOCK-FIRST: ilova HECH QANDAY tashqi kalit/server sozlamasiz ochilsin. Dependency injection orqali ikki xil backend tayyorla; kalit YO'Q bo'lsa avtomatik MOCK ishlasin:
+   - Ma'lumotlar: lib/core/data/seed.dart da namuna ma'lumot qotirilgan.
+   - AI: AiService interfeysi + MockAiService (oldindan yozilgan aqlli javoblar, harf-harf stream simulyatsiyasi) + OpenAiService (.env da OPENAI_KEY bo'lsa yoqiladi).
+   - Auth: MockAuthService (har qanday email/parolni qabul qilib namuna profil qaytaradi) + SupabaseAuthService (SUPABASE_URL/KEY bo'lsa).
+   - OCR: Google ML Kit (on-device, kalit kerak emas).
+   - DB: mahalliy Isar yoki Hive seed bilan; Supabase ixtiyoriy.
+   Natija: `flutter run` DARHOL ishlaydi. Keyin foydalanuvchi .env to'ldirsa haqiqiy backend yoqiladi, KOD O'ZGARMAYDI.
+3. COMINGSOON: har bir hali qurilmagan funksiya uchun ComingSoonScreen(feature, icon, blurb) — bo'sh EMAS: brend kosmik fonida katta ikona, 2 satr tavsif, "Tez kunda" yorlig'i, "Menga xabar ber" tugmasi (mahalliy ro'yxat + toast). Pastki menyu, profil, ro'yxatlardagi HAR BIR tugma shu ekranga ochiladi — hech qachon crash yo'q.
+4. Har ekranda 4 holat: loading (skeleton), empty (do'stona illyustratsiya+CTA), error (retry), offline banner.
+
+═══════════════════════════════════════════════════════
+1. MAHSULOT
+═══════════════════════════════════════════════════════
+EduMentor AI — o'quvchilar uchun shaxsiy AI-o'qituvchi. Interfeys tili: O'ZBEK TILI (barcha UI matnlari, tugmalar, xabarlar). Rollar: student (mobil), parent (mobil), teacher (web), admin (web). Bozor: O'zbekiston/MDH -> global.
+
+═══════════════════════════════════════════════════════
+2. STACK (qat'iy)
+═══════════════════════════════════════════════════════
+Mobil: Flutter (Dart), iOS+Android. State: Riverpod. Mahalliy: Isar yoki Hive. Web dashboard: Next.js 14 + TS + Tailwind + shadcn/ui. Backend: Supabase (Postgres+Auth+Storage+Realtime+Edge Functions) — IXTIYORIY, mock-first ustiga ulanadi. AI: OpenAI (Edge Function orqali, kalit serverda). OCR: ML Kit. Push: FCM. Video: Supabase Storage yoki mahalliy asset (mock'da).
+
+═══════════════════════════════════════════════════════
+3. DIZAYN TIZIMI — TAYYOR KOD (buni aynan qo'y)
+═══════════════════════════════════════════════════════
+lib/core/theme/design_tokens.dart:
+```dart
+import 'package:flutter/material.dart';
+abstract class AppColors {
+  static const primary      = Color(0xFF6B46C1); // Cosmic Purple
+  static const primaryDeep  = Color(0xFF1E1B4B); // Deep Space
+  static const accent       = Color(0xFF3B82F6); // Nebula Blue
+  static const surface      = Color(0xFFF8FAFC); // Star White
+  static const gold         = Color(0xFFFBBF24); // Gold XP
+  static const success      = Color(0xFF10B981);
+  static const warning      = Color(0xFFF59E0B);
+  static const error        = Color(0xFFEF4444);
+  static const textOnDark   = Color(0xFFF8FAFC);
+  static const textOnLight  = Color(0xFF0F172A);
+  static const muted        = Color(0xFF94A3B8);
+  static const ctaGradient  = LinearGradient(
+    colors: [primary, accent],
+    begin: Alignment.topLeft, end: Alignment.bottomRight);
+}
+abstract class AppRadius { static const sm=8.0, md=12.0, lg=16.0, xl=24.0, pill=9999.0; }
+abstract class AppSpace { static const xs=4.0, sm=8.0, md=16.0, lg=24.0, xl=32.0, xxl=48.0; }
+```
+Shrift: sarlavha = Space Grotesk; matn = Inter (pubspec'da google_fonts orqali, ikki oila majburiy). O'lcham: Display48/H1 32/H2 24/H3 20/Body16/Small14/Caption12/Label10.
+Shisha karta komponenti GlassCard: Container(decoration: BoxDecoration(
+  color: isDark ? Color(0x14FFFFFF) : Color(0x0A0F172A),
+  borderRadius: BorderRadius.circular(AppRadius.lg),
+  border: Border.all(color: Color(0x1FFFFFFF)),
+  boxShadow: [BoxShadow(color: Color(0x406B46C1), blurRadius: 32, offset: Offset(0,8))]
+), child: ClipRRect(...backdrop blur via ImageFilter...)).
+FON: arzon aurora-blob EMAS. Qatlamli kosmik fon: qorong'i gradient (primaryDeep -> qora) + mayda yulduzlar qatlami (CustomPaint yoki animatsiyali nuqtalar) + yumshoq tumanlik (2-3 ta xira radial glow, sekin harakatlanadi). Harakat: 150-300ms ease-out; sahifa slide+fade; raqamlar count-up; barlar to'lish animatsiyasi; tugma bosilganda scale 0.97 + ripple.
+Bazaviy komponentlar (AVVAL qur): Button(primary/secondary/ghost), GlassCard, StatTile, ProgressBar(rangli, animatsiyali), BottomNav, TopBar, Chip, Toggle, Slider, Avatar, Badge, Toast, SkeletonLoader, EmptyState, ErrorState, ComingSoonScreen.
+
+═══════════════════════════════════════════════════════
+4. SEED MA'LUMOT — TAYYOR (buni aynan qo'y)
+═══════════════════════════════════════════════════════
+lib/core/data/seed.dart — quyidagi namuna ma'lumotni qotir:
+- O'quvchi: id='u1', name='Umbrek', role=student, level=12, xp=2450, streak=15, sinf=10.
+- Fanlar (6): Matematika(#6B46C1), Fizika(#3B82F6), Ingliz tili(#F59E0B), Kimyo(#A855F7), Biologiya(#10B981), Tarix(#EF4444).
+- Progress: Matematika 92, Fizika 76, Ingliz tili 66, Kimyo 70, Biologiya 88. Umumiy 85, o'sish +12.
+- Stat: Darslar 24, Testlar 18, Vazifalar 32.
+- Bugungi vazifalar (3): "Matematika: 5-misolni yechish" (+50XP), "Fizika: elektr zanjiri tushuntirish" (+40XP), "Ingliz tili: Present Perfect quiz" (+30XP).
+- Chat tarixi: user "Menga kvadrat tenglama haqida tushuntirib ber" -> assistant "ax² + bx + c = 0 ... D = b²-4ac, ildizlar x = (-b±√D)/2a".
+- Leaderboard: Shohruh 3200, Siz 2450, Dilshod 2100.
+- Video: "Kvadrat tenglama" 12:45, chapter'lar [Kirish 02:10, Diskriminant 09:12, Ildizlar 07:45, Mashqlar 11:30].
+- Reja (Dush): 16:00 Matematika 25daq, 18:00 Fizika 20daq, 20:00 Ingliz tili 15daq.
+- Ota-ona: farzand Umbrek 10-sinf, progress 85, fan barlari yuqoridagidek.
+- Admin KPI: Foydalanuvchilar 12560(+12%), O'quvchilar 1256(+18%), Maktablar 320, To'lovlar $45230(+25%).
+
+═══════════════════════════════════════════════════════
+5. MOCK AI — TAYYOR MANTIQ
+═══════════════════════════════════════════════════════
+MockAiService.chat(question) -> Stream<String>: savol tarkibiga qarab javob tanlasin ("kvadrat|tenglama" -> formulali tushuntirish; "fizik|nyuton" -> qonunlar; "ingliz|grammar" -> qoida+misol; boshqa -> umumiy bosqichma javob). Javobni 15-25ms oralig'ida harf-harf yield qilsin (stream effekti). Matematikada LaTeX belgilarni saqlasin (flutter_math_fox yoki katex bilan render).
+MockAiService.grade(image/text) -> {score:9.5, max:10, errors:1, per_criteria:{aniqlik:92, grammatika:85, lugat:84, tuzilma:86}, feedback:"A'lo! 1 ta kichik xato."}.
+
+═══════════════════════════════════════════════════════
+6. 12 TA JONLI FUNKSIYA (HAQIQATAN ishlasin, seed bilan)
+═══════════════════════════════════════════════════════
+1) Splash/Onboarding: kosmik fon + 3D-maskot illyustratsiya + logo + shior "Har bir o'quvchi uchun shaxsiy AI o'qituvchi". 3 onboarding slayd (PageView+indicator) -> Auth (mock: har qanday email/parol). Birinchi kirish: ism, sinf, qiziq fanlar (multi-select chip).
+2) Home Dashboard: TopBar "Salom, Umbrek! 👋" + avatar + bildirishnoma(qizil nuqta). Ikki pill: ⭐2450 XP, 🔥15 kun. "Fanlar" 2x3 grid (GlassCard+ikona+nom, bosilganda fan ichiga o'tish yoki ComingSoon). "Bugungi vazifalar" ro'yxat (checkbox+XP, belgilanganda xp_events ga yozilsin + animatsiya). BottomNav 5 ta: Bosh sahifa · AI Chat · Vazifalar · Statistika · Profil.
+3) AI Teacher Chat: robot avatar + yashil online. Pufakchalar (user o'ng binafsha, AI chap shisha). AI stream qilib yozilsin. LaTeX render. Input + 🎤(speech_to_text) + 📸(skanerga) + tez-tugmalar [Tushuntirib ber · Masala yech · Test tuz · Taqdim et]. Tarix seed'dan. 3-nuqta "yozmoqda" indikator.
+4) Homework Scanner & Check: kamera (camera package) + yashil fokus-ramka animatsiyasi + "Skanerlash" + OCR ishonch %. Natija: tanilgan matn, bosqichma-bosqich AI yechim (har qadamda ✅/❌), katta ball "9.5/10 ⭐", "A'lo!", xatolar soni, animatsiyali progress bar, "Yana yuborish". OCR->grade->submissions+xp_events.
+5) Statistika: sana oralig'i chip. Katta GlassCard: 85% + ↑+12% + sparkline (fl_chart). 3 StatTile: Darslar24/Testlar18/Vazifalar32. "Fanlar bo'yicha" 5 ta rangli animatsiyali bar+foiz.
+6) Video Darsliklar: ro'yxat+qidiruv. Player (video_player/chewie): tezlik 0.5-2x, subtitr toggle, "Offline yuklab olish" (mahalliy saqlash), chapter chip-qatori, pastda playlist. Ko'rilgan joy eslab qolinsin.
+7) Smart Scheduler: hafta pill-qatori (tanlangan kun yorqin). Vertikal vaqt-chizig'i rangli bloklar (seed reja). AI-tavsiya GlassCard: "Zaif tomoningiz Kimyo, ertaga 17:00 ga qo'shaymi?" + Qabul/Yo'q (Qabul -> schedules ga qo'shadi). Eslatma badge (FCM local).
+8) Profil & Sozlamalar: avatar+ism+Level12+XP bar. Toggle: Til, Tungi rejim (HAQIQATAN butun ilovani o'zgartirsin — ThemeMode), Bildirishnomalar, Offline. "Kunlik maqsad" slider. Maxfiylik/Yordam/Chiqish.
+9) Ota-ona paneli (mobil): farzand tanlagich. Katta halqa-diagramma (custom painter) progress+↑. Fan barlari. Haftalik AI-izoh matni.
+10) O'qituvchi dashboard (web): sidebar + KPI + sinf ro'yxati (3 o'quvchi progress bilan) + 85% donut + "45 insho -> 5 daq" AI-tekshiruv tugmasi (mock natija) + dars rejasi yaratish + ota-onaga xabar.
+11) Admin dashboard (web): sidebar + 4 KPI(+%) + faollik line-chart + manbalar donut/bar (fl_chart yoki recharts).
+12) Gamifikatsiya asoslari: XP/level count-up, streak kalendar grid, leaderboard (seed), reward marketplace (3 qator: 5000/10000/25000 XP), badge qatori.
+
+═══════════════════════════════════════════════════════
+7. QOLGAN 88 TA FUNKSIYA = ROUTE + COMINGSOON
+═══════════════════════════════════════════════════════
+Har biri uchun named route yarat va ComingSoonScreen(feature, icon, blurb) bog'la. Ro'yxat (har biriga 1 satr tavsif ham yoz): Virtual lab, AR Field Trips, Micro-learning, AI Podcast, Sleep Learning, Exam Simulator, AI Smart Notes, AI Focus Music, Whiteboard, Study Playlist, AI Mind Map, AI Flashcards, AI Diagram, 3D modellar, Audiokitoblar, Jonli darslar, Raqamli kutubxona, Study Groups+chat, Peer-to-Peer, Global Partner, Project Marketplace, Haftalik Olimpiada, Peer Review, Forum, Q&A, Do'stlar, Yutuq ulashish, Sinf guruhlari, Predictive Analytics, Performance trends, Dropout warning, Progress timeline, Ota-ona hisoboti, Haftalik/Oylik hisobot, Learning-style detection, Study heatmap, AI Weekly Digest, Career Advisor, Career Simulator, Skills assessment, Mentor matching, Job/Internship matcher, 10-yillik bashorat, Soft skills, Interview simulator, CV builder, Portfolio, Tadbirkorlik kursi, Offline+sinxron(kengaytma), Ota-ona nazorati, Teacher AI Assistant, LMS, Blockchain sertifikat, Smart Breaks, Mental Health/Ruhshunos, Focus Mode, Stress detection, Emotion-adaptive, Homework Battle, Real-time tarjima, Virtual Study Room, Time Management coach, Micro-credentials, Micro-internship, Ota-ona+bola birga, BCI demo, Holographic teacher, DNA-based path, Metaverse kampus, Skill trading, Quantum demo, Ilmiy kalkulyator, 3D davriy jadval, Formula kitobi, 3 tilli lug'at, NFT kolleksiya, Daily Quests, Season Pass, Clan/Guild, Tournament, Treasure Hunt.
+MUHIM: soqov/ko'r foydalanuvchilar uchun maxsus imo-ishora/screen-reader funksiyasi QO'SHMA (ataylab doiradan tashqarida). Umumiy accessibility (kontrast, katta shrift, semantic label) qolsin.
+
+═══════════════════════════════════════════════════════
+8. PAPKA TUZILMASI
+═══════════════════════════════════════════════════════
+lib/
+  core/
+    theme/        design_tokens.dart, app_theme.dart (light+dark, Space Grotesk+Inter)
+    widgets/      (barcha bazaviy komponentlar + ComingSoonScreen + CosmicBackground)
+    services/     ai.dart, mock_ai_service.dart, openai_service.dart, ocr.dart,
+                  auth.dart, mock_auth_service.dart, supabase_auth_service.dart,
+                  storage.dart, notifications.dart, env.dart
+    data/         seed.dart
+    models/       (har jadval uchun)
+    router/       app_router.dart (BARCHA named route'lar — jonli ham, comingsoon ham)
+    utils/  localization/  constants/
+  features/
+    auth/ home/ chat/ homework/ stats/ video/ scheduler/ profile/ parent/
+    gamification/ teacher_dashboard/ admin_dashboard/ coming_soon/
+    (har biri = data/ domain/ presentation/)
+  main.dart
+Web: alohida /web papkasi (Next.js) yoki alohida repo.
+
+═══════════════════════════════════════════════════════
+9. .env MISOLI (README'ga qo'y)
+═══════════════════════════════════════════════════════
+# Bo'sh qoldirilsa ilova MOCK rejimda ishlaydi — baribir ochiladi.
+SUPABASE_URL=
+SUPABASE_ANON_KEY=
+OPENAI_API_KEY=
+# To'ldirilsa — haqiqiy backend avtomatik yoqiladi, kod o'zgarmaydi.
+
+═══════════════════════════════════════════════════════
+10. SIFAT / UX
+═══════════════════════════════════════════════════════
+Offline-first (home, darslar, streak internetsiz ochilsin). Responsive (telefon+planshet+web). Performance (rasm cache, lazy-load, video adaptive). Xavfsizlik (RLS, kalitlar serverda). Lokalizatsiya l10n orqali, hardcode emas. Tungi rejim token orqali butun ilovaga.
+
+═══════════════════════════════════════════════════════
+11. UI MATNLAR LUG'ATI (o'zbekcha — AYNAN shulardan foydalan; rasmdagi buzilgan so'zlarni KO'CHIRMA)
+═══════════════════════════════════════════════════════
+Bosh sahifa · AI Chat · Vazifalar · Statistika · Profil · Salom, {ism}! · Bugungi vazifalar · Fanlar · Matematika · Fizika · Ingliz tili · Kimyo · Biologiya · Tarix · Savol yozing… · Tushuntirib ber · Masala yech · Test tuz · Taqdim et · Vazifa tekshiruvi · Natija · A'lo! · Xatolar · Yana yuborish · Umumiy ball · Darslar · Testlar · Fanlar bo'yicha · Ota-ona paneli · Umumiy progress · Mening rejam · Qabul · Yo'q · Offline yuklab olish · Subtitrlar · Almashtirish · Ariza topshirish · Boshlash · Do'st taklif qil · Tez kunda · Menga xabar ber.
+
+═══════════════════════════════════════════════════════
+12. ISHGA TUSHIRISH (README'ga aynan shuni yoz)
+═══════════════════════════════════════════════════════
+git clone ... && cd edumentor_ai
+flutter pub get
+flutter run            # MOCK rejimda darhol ochiladi, kalit kerak emas
+# Haqiqiy backend uchun: .env.example ni .env ga nusxala, kalitlarni yoz, qayta run.
+# Web dashboard: cd web && npm i && npm run dev
+
+═══════════════════════════════════════════════════════
+13. QABUL MEZONLARI (bitta build "tayyor" bo'lsin, agar…)
+═══════════════════════════════════════════════════════
+[ ] flutter run / web preview BIRINCHI URINISHDA, kalitsiz ochiladi.
+[ ] Auth mock ishlaydi (har qanday email/parol -> profil).
+[ ] 12 ta jonli ekran seed ma'lumot bilan ishlaydi, navigatsiya to'liq.
+[ ] AI chat mock-stream javob beradi, LaTeX render bo'ladi.
+[ ] OCR rasmni taniydi, ball qo'yadi.
+[ ] 88 ta funksiya route'i mavjud va ComingSoonScreen ochadi (crash yo'q).
+[ ] Tungi rejim, offline holat, skeleton/empty/error holatlari ishlaydi.
+[ ] .env to'ldirilsa haqiqiy Supabase+OpenAI yoqiladi, kod o'zgarmaydi.
+[ ] README: 1 buyruq bilan ishga tushirish + .env misoli.
+Bular bajarilsa, menga qisqa hisobot ber: nima jonli, nima ComingSoon, qanday .env to'ldirish. O'shangacha qo'shimcha funksiya qo'shma, fazalarga bo'lma.
+
+Boshla: avval design_tokens + bazaviy komponentlar + CosmicBackground + seed + router, so'ng 12 ta jonli ekran, so'ng 88 ta route+ComingSoon, so'ng web dashboard, oxirida README + .env.example. Hammasini BIRTA ishlaydigan build sifatida topshir.
