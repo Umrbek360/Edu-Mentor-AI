@@ -1,0 +1,1 @@
+- [EduMentor mobile arch](edumentor-mobile-arch.md) — cosmic dark mobile app: 28 files, 5 tabs, auth flow, all screens complete

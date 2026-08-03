@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "EduMentor AI — Web Dashboard"
+description = "EduMentor AI web dashboard for teachers and admins. Teachers can view class progress, grade homework with AI, create lesson plans, and message parents. Admins see KPIs, user activity, and platform analytics. Built with Uzbek UI, cosmic purple design, mock-first (no API keys needed)."
+version = "1.0.0"
+id = "artifacts/edumentor-web"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 26206
+
+[services.development]
+run = "pnpm --filter @workspace/edumentor-web run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/edumentor-web", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/edumentor-web/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "26206"
+BASE_PATH = "/"

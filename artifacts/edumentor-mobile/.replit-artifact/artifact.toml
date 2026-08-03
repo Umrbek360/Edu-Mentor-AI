@@ -1,0 +1,24 @@
+kind = "mobile"
+previewPath = "/mobile/"
+title = "EduMentor AI — Mobile App"
+description = "EduMentor AI mobile app for students and parents. Students get an AI chat tutor, homework scanner with OCR grading, statistics, video lessons, smart scheduler, and gamification. Parents can track their child's progress. UI is in Uzbek. Mock-first: works with no API keys."
+version = "1.0.0"
+id = "artifacts/edumentor-mobile"
+router = "expo-domain"
+
+[[services]]
+name = "expo"
+ensurePreviewReachable = "/status"
+paths = [ "/mobile/" ]
+localPort = 21523
+
+[services.development]
+run = "pnpm --filter @workspace/edumentor-mobile run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/edumentor-mobile", "run", "build" ]
+run = [ "pnpm", "--filter", "@workspace/edumentor-mobile", "run", "serve" ]
+
+[services.env]
+PORT = "21523"
+BASE_PATH = "/mobile/"
