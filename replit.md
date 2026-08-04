@@ -1,6 +1,6 @@
-# [Project name]
+# EduMentor AI
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+An AI-powered education platform with a web admin dashboard, Expo mobile app, and Express API backend.
 
 ## Run & Operate
 
