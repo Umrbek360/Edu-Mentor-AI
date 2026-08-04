@@ -14,6 +14,7 @@ import TeacherGrade from '@/pages/teacher/grade';
 import AdminDashboard from '@/pages/admin/dashboard';
 import AdminUsers from '@/pages/admin/users';
 import AdminAnalytics from '@/pages/admin/analytics';
+import { ProtectedRoute } from '@/components/ProtectedRoute';
 
 const queryClient = new QueryClient();
 
@@ -37,16 +38,40 @@ function Router() {
   return (
     <Switch>
       <Route path="/" component={Login} />
-      
+
       {/* Teacher Routes */}
-      <Route path="/teacher" component={TeacherDashboard} />
-      <Route path="/teacher/students" component={TeacherStudents} />
-      <Route path="/teacher/grade" component={TeacherGrade} />
-      
+      <Route path="/teacher">
+        <ProtectedRoute allowedRoles={["teacher", "admin"]}>
+          <TeacherDashboard />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/teacher/students">
+        <ProtectedRoute allowedRoles={["teacher", "admin"]}>
+          <TeacherStudents />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/teacher/grade">
+        <ProtectedRoute allowedRoles={["teacher", "admin"]}>
+          <TeacherGrade />
+        </ProtectedRoute>
+      </Route>
+
       {/* Admin Routes */}
-      <Route path="/admin" component={AdminDashboard} />
-      <Route path="/admin/users" component={AdminUsers} />
-      <Route path="/admin/analytics" component={AdminAnalytics} />
+      <Route path="/admin">
+        <ProtectedRoute allowedRoles={["admin"]}>
+          <AdminDashboard />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/admin/users">
+        <ProtectedRoute allowedRoles={["admin"]}>
+          <AdminUsers />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/admin/analytics">
+        <ProtectedRoute allowedRoles={["admin"]}>
+          <AdminAnalytics />
+        </ProtectedRoute>
+      </Route>
 
       <Route component={SimpleNotFound} />
     </Switch>

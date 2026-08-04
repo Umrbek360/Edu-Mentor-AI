@@ -36,7 +36,7 @@ export default function Login() {
   };
 
   const handleDemoFill = () => {
-    setEmail(role === "admin" ? "admin@edumentor.uz" : "aziza.opa@maktab.uz");
+    setEmail(role === "admin" ? "admin@edumentor.uz" : "aziza@edumentor.uz");
     setPassword("demo123");
   };
 

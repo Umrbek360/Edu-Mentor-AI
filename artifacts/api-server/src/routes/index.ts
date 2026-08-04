@@ -13,11 +13,16 @@ import gamificationRouter from "./gamification";
 import parentRouter from "./parent";
 import teacherRouter from "./teacher";
 import adminRouter from "./admin";
+import { requireAuth } from "../middlewares/auth";
 
 const router: IRouter = Router();
 
+// Public routes
 router.use(healthRouter);
 router.use(authRouter);
+
+// All routes below require a valid JWT
+router.use(requireAuth);
 router.use(dashboardRouter);
 router.use(subjectsRouter);
 router.use(tasksRouter);

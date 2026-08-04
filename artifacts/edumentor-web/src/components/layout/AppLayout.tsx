@@ -15,7 +15,8 @@ export function AppLayout({ children, requireRole }: { children: ReactNode, requ
     if (requireRole && user?.role !== requireRole) {
       setLocation("/");
     }
-  }, [isAuthenticated, requireRole, user?.role, setLocation]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isAuthenticated, requireRole, user?.role]);
 
   // Render nothing while redirecting
   if (!isAuthenticated) return null;
