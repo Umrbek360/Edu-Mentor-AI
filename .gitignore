@@ -1,32 +1,43 @@
 ```
 # Dependencies
-.dart_tool/
-.packages
-.pub/
+node_modules/
+venv/
+.venv/
+__pycache__/
+.mypy_cache/
+.pytest_cache/
+target/
+.gradle/
 
-# Build
+# Build artifacts
+dist/
 build/
-**/ios/.generated/
-**/android/.generated/
+*.pyc
+*.class
+*.o
+*.exe
+*.dll
+*.so
+*.a
+*.obj
+*.out
 
-# Environment
+# Editor/IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+*.tmp
+
+# System files
+.DS_Store
+Thumbs.db
 .env
 .env.local
 *.env.*
 
 # Logs
 *.log
-**/logs
-
-# OS generated files
-.DS_Store
-Thumbs.db
-
-# IDE
-.idea/
-.vscode/
-*.swp
-*.swo
 
 # Coverage
 coverage/
