@@ -14,6 +14,29 @@
 
 ## 🚀 Tezkor Boshlash
 
+### Muhim: API Kalit Xavfsizligi ⚠️
+
+**KALITNI FAQAT LOKAL `.env` FAYLIGA QO'YING!**
+
+```bash
+# 1. .env.example dan nusxa oling
+cp .env.example .env
+
+# 2. .env faylini tahrirlang va kalitni qo'shing
+GEMINI_API_KEY=sizning_kalit
+
+# 3. .env faylini GitHub'ga YUKLAMANG (u .gitignore da bor)
+```
+
+❌ **QILMANG:**
+- Kalitni kodga yozmang
+- Kalitni chatga yubormang
+- `.env` faylini GitHub'ga yuklamang
+
+✅ **QILING:**
+- Faqat `.env.example` ni saqlang (bo'sh namuna)
+- Har bir developer o'z lokal `.env` sini yaratsin
+
 ### Web App (Eng tez)
 ```bash
 cd artifacts/edumentor-web
